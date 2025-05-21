@@ -1,0 +1,82 @@
+﻿using MM_WPF.Models;
+using System.Windows;
+
+namespace MM_WPF.View
+{
+    /// <summary>
+    /// Interaction logic for AddMovie.xaml
+    /// </summary>
+    public partial class AddMovie : Window
+    {
+        Movie m = new();
+        public AddMovie(Movie _m)
+        {
+            InitializeComponent();
+
+            // Populate dropdowns
+            GenreComboBox.ItemsSource = Enum.GetValues(typeof(GenreType));
+            StatusComboBox.ItemsSource = Enum.GetValues(typeof(WatchStatus));
+
+            m = _m;
+            GenreComboBox.SelectedItem = m.Genre;
+            StatusComboBox.SelectedItem = m.Status;
+        }
+
+        private void TypeRadio_Checked(object sender, RoutedEventArgs e)
+        {
+            bool isSeries = SeriesRadio.IsChecked == true;
+
+            TotalMinutesTextBox.IsEnabled = !isSeries;
+            SeasonTextBox.IsEnabled = isSeries;
+            EpisodeTextBox.IsEnabled = isSeries;
+            TotalSeasonsTextBox.IsEnabled = isSeries;
+        }
+
+        private void SaveButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(TitleTextBox.Text) || LastWatchedPicker.SelectedDate == null || StatusComboBox.SelectedItem == null)
+            {
+                MessageBox.Show("Please fill in all required fields.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (m.Id == Guid.Empty) m.Id = Guid.NewGuid(); // Only if it's a new movie
+            m.Title = TitleTextBox.Text;
+            m.Type = CinemaRadio.IsChecked == true ? MovieType.Cinema : SeriesRadio.IsChecked == true ? MovieType.Series : MovieType.Unknown;
+            m.Genre = GenreComboBox.SelectedItem is GenreType genre ? genre : GenreType.Unknown;
+            m.LastWatched = LastWatchedPicker.SelectedDate!.Value;
+            m.MinuteWatched = int.TryParse(MinuteWatchedTextBox.Text, out int minute) ? minute : 0;
+            m.PosterUrl = null; // set this when loading image
+            m.Notes = NotesTextBox.Text;
+            m.Status = StatusComboBox.SelectedItem is WatchStatus status ? status : WatchStatus.Unknown;
+            m.Rating = int.TryParse(RatingTextBox.Text, out int rating) ? rating : null;
+            m.IsFavorite = IsFavoriteCheckBox.IsChecked == true;
+            m.Season = int.TryParse(SeasonTextBox.Text, out int season) ? season : null;
+            m.Episode = int.TryParse(EpisodeTextBox.Text, out int episode) ? episode : null;
+            m.TotalSeasons = int.TryParse(TotalSeasonsTextBox.Text, out int totalSeasons) ? totalSeasons : null;
+            m.TotalMinutes = int.TryParse(TotalMinutesTextBox.Text, out int totalMinutes) ? totalMinutes : null;
+
+            try
+            {
+                var existing = App.MovieDBContext.Movies.FirstOrDefault(x => x.Id == m.Id);
+
+                if (existing != null)
+                    App.MovieDBContext.Movies.Update(m);  // Editing existing
+                else
+                    App.MovieDBContext.Movies.Add(m);     // Adding new
+
+                App.MovieDBContext.SaveChanges();
+                MessageBox.Show("Movie saved successfully.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Failed to save the movie.\n" + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void ChoosePosterButton_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+    }
+}
