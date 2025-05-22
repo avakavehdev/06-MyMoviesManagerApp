@@ -36,7 +36,8 @@ namespace MM_WPF
 
         private void EditButton_Click(object sender, RoutedEventArgs e)
         {
-            if (MoviesListDataGrid.SelectedItem is Movie selectedMovie)
+            Movie selectedMovie = (Movie)MoviesListDataGrid.SelectedItem;
+            if (selectedMovie != null)
             {
                 AddMovie movieToEdit = new(selectedMovie);
                 movieToEdit.ShowDialog();

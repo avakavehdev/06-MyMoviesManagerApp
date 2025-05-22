@@ -2,7 +2,6 @@
 {
     public enum MovieType
     {
-        Unknown,
         Cinema,  // فیلم سینمایی
         Series   // سریال
     }

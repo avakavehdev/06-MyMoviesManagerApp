@@ -7,7 +7,7 @@ namespace MM_WPF.Models
         [Key]
         public Guid Id { get; set; }
         public string Title { get; set; } = string.Empty;
-        public MovieType Type { get; set; } = MovieType.Unknown;
+        public MovieType Type { get; set; }
         public GenreType Genre { get; set; } = GenreType.Unknown;
         public DateTime LastWatched { get; set; }
         public int MinuteWatched { get; set; }

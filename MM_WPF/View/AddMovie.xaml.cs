@@ -18,8 +18,26 @@ namespace MM_WPF.View
             StatusComboBox.ItemsSource = Enum.GetValues(typeof(WatchStatus));
 
             m = _m;
-            GenreComboBox.SelectedItem = m.Genre;
-            StatusComboBox.SelectedItem = m.Status;
+
+            if (m.Id != Guid.Empty)
+            {
+                GenreComboBox.SelectedItem = m.Genre;
+                StatusComboBox.SelectedItem = m.Status;
+                TitleTextBox.Text = m.Title;
+                NotesTextBox.Text = m.Notes;
+                if (m.Type == MovieType.Cinema) { CinemaRadio.IsChecked = true; } else if (m.Type == MovieType.Series) { SeriesRadio.IsChecked = true; }
+                GenreComboBox.SelectedItem = m.Genre;
+                LastWatchedPicker.SelectedDate = m.LastWatched;
+                MinuteWatchedTextBox.Text = m.MinuteWatched.ToString();
+                // ? m.PosterUrl = null; // set this when loading image
+                StatusComboBox.SelectedItem = m.Status;
+                RatingTextBox.Text = m.Rating.ToString();
+                IsFavoriteCheckBox.IsChecked = m.IsFavorite;
+                SeasonTextBox.Text = m.Season.ToString();
+                EpisodeTextBox.Text = m.Episode.ToString();
+                TotalSeasonsTextBox.Text = m.TotalSeasons.ToString();
+                TotalMinutesTextBox.Text = m.TotalMinutes.ToString();
+            }
         }
 
         private void TypeRadio_Checked(object sender, RoutedEventArgs e)
@@ -42,7 +60,7 @@ namespace MM_WPF.View
 
             if (m.Id == Guid.Empty) m.Id = Guid.NewGuid(); // Only if it's a new movie
             m.Title = TitleTextBox.Text;
-            m.Type = CinemaRadio.IsChecked == true ? MovieType.Cinema : SeriesRadio.IsChecked == true ? MovieType.Series : MovieType.Unknown;
+            m.Type = CinemaRadio.IsChecked == true ? MovieType.Cinema : MovieType.Series;
             m.Genre = GenreComboBox.SelectedItem is GenreType genre ? genre : GenreType.Unknown;
             m.LastWatched = LastWatchedPicker.SelectedDate!.Value;
             m.MinuteWatched = int.TryParse(MinuteWatchedTextBox.Text, out int minute) ? minute : 0;
