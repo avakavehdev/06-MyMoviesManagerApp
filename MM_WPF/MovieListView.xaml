@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:MM_WPF"
-        mc:Ignorable="d"
+        mc:Ignorable="d" Background="#2D2D40"
         Title="MovieListView" Height="450" Width="800">
     <Grid Margin="20">
         <Border CornerRadius="16" Background="#2D2D40" Padding="20"
@@ -46,7 +46,7 @@
                     </DataGrid.Resources>
 
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="*"/>
+                        <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="auto"/>
                         <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="100"/>
                         <DataGridTextColumn Header="Genre" Binding="{Binding Genre}" Width="100"/>
                         <DataGridTextColumn Header="Season" Binding="{Binding Season}" Width="80"/>

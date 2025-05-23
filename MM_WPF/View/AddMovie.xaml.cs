@@ -1,4 +1,5 @@
 ﻿using MM_WPF.Models;
+using System.IO;
 using System.Windows;
 
 namespace MM_WPF.View
@@ -29,7 +30,6 @@ namespace MM_WPF.View
                 GenreComboBox.SelectedItem = m.Genre;
                 LastWatchedPicker.SelectedDate = m.LastWatched;
                 MinuteWatchedTextBox.Text = m.MinuteWatched.ToString();
-                // ? m.PosterUrl = null; // set this when loading image
                 StatusComboBox.SelectedItem = m.Status;
                 RatingTextBox.Text = m.Rating.ToString();
                 IsFavoriteCheckBox.IsChecked = m.IsFavorite;
@@ -63,8 +63,8 @@ namespace MM_WPF.View
             m.Type = CinemaRadio.IsChecked == true ? MovieType.Cinema : MovieType.Series;
             m.Genre = GenreComboBox.SelectedItem is GenreType genre ? genre : GenreType.Unknown;
             m.LastWatched = LastWatchedPicker.SelectedDate!.Value;
+            m.LastUpdated = DateTime.Now;
             m.MinuteWatched = int.TryParse(MinuteWatchedTextBox.Text, out int minute) ? minute : 0;
-            m.PosterUrl = null; // set this when loading image
             m.Notes = NotesTextBox.Text;
             m.Status = StatusComboBox.SelectedItem is WatchStatus status ? status : WatchStatus.Unknown;
             m.Rating = int.TryParse(RatingTextBox.Text, out int rating) ? rating : null;
@@ -84,6 +84,8 @@ namespace MM_WPF.View
                     App.MovieDBContext.Movies.Add(m);     // Adding new
 
                 App.MovieDBContext.SaveChanges();
+                if (existing != null)
+                    this.Close();
                 MessageBox.Show("Movie saved successfully.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
@@ -94,7 +96,29 @@ namespace MM_WPF.View
 
         private void ChoosePosterButton_Click(object sender, RoutedEventArgs e)
         {
+            var openFileDialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Filter = "Image Files (*.jpg;*.jpeg;*.png;*.bmp)|*.jpg;*.jpeg;*.png;*.bmp"
+            };
 
+            if (openFileDialog.ShowDialog() == true)
+            {
+                try
+                {
+                    // Read the image as bytes
+                    byte[] imageBytes = File.ReadAllBytes(openFileDialog.FileName);
+
+                    // Assign to your model
+                    m.PosterUrl = imageBytes;
+
+                    // (Optional) Show preview
+                    MessageBox.Show("Image selected successfully.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Failed to load image.\n" + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
     }
 }

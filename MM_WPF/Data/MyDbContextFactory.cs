@@ -7,7 +7,7 @@ namespace MM_WPF.Data
     {
         public MyDbContext CreateDbContext(string[] args)
         {
-            return SetDatabase.BuildDatabase(DatabaseTypes.SQLite);
+            return SetDatabase.BuildDatabase(DatabaseTypes.SQLServer);
         }
     }
 }

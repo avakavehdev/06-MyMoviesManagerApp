@@ -9,7 +9,7 @@ namespace MM_WPF
 
         protected override void OnStartup(StartupEventArgs e)
         {
-            MovieDBContext = SetDatabase.BuildDatabase(DatabaseTypes.SQLite);
+            MovieDBContext = SetDatabase.BuildDatabase(DatabaseTypes.SQLServer);
         }
     }
 }
